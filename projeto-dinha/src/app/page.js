@@ -1,365 +1,253 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
+import Image from 'next/image';
+import { motion, AnimatePresence } from 'framer-motion'; // ⚡ Adicionado AnimatePresence
+import Jukebox from './components/Jukebox';
 
 export default function Home() {
   const [iniciou, setIniciou] = useState(false);
-  const [fotoAtual, setFotoAtual] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [animando, setAnimando] = useState(false);
-  const audioRef = useRef(null);
+  const [fotoExpandida, setFotoExpandida] = useState(null);
 
-  const fotos = [
-    { url: '/fotos/foto01.jpg.JPG', legenda: 'Esse carrossel é só uma partícula minúscula de todos nossos momentos, mas foi o jeito que encontrei de presenteá-la.' },
-    { url: '/fotos/foto02.jpg.JPG', legenda: 'A senhora está presente em minha vida desde antes de eu vir ao mundo.' },
-    { url: '/fotos/foto03.jpg.JPG', legenda: 'Tenho a certeza que não conseguirei ser nem um terço do que és...' },
-    { url: '/fotos/foto04.jpg.JPG', legenda: 'Mas vale a tentativa.' },
-    { url: '/fotos/foto05.jpg.JPG', legenda: 'Poder celebrar seus 60 anos é uma benção...' },
-    { url: '/fotos/foto06.jpg.JPG', legenda: 'Ter a senhora em minha vida é um privilégio.' },
-    { url: '/fotos/foto07.jpg.JPG', legenda: 'Sei que a gente "Não precisa tá colado pra tá junto", mas pra gente não se aplica essa regra.' },
-    { url: '/fotos/foto08.jpg.JPG', legenda: 'Não há ninguém  em minha vida que não saiba da sua existência, pois eu falo de maneira orgulhosa sobre a melhor pessoa que Deus poderia ter posto em minha vida, agradeço a Ele sua presença nela.' },
-    { url: '/fotos/foto09.jpg.JPG', legenda: 'Eu te amo, Dinha, ou melhor, como canta o Luan: "Te Vivo".' },
+  const momentos = [
+    {
+      url: '/fotos/foto06.jpg.JPG',
+      ano: '2007',
+      legenda: 'Nós duas no batizado.'
+    },
+    {
+      url: '/fotos/foto07.jpg.JPG',
+      ano: '2007',
+      legenda: 'Outra foto do meu batizado.'
+    }, 
+    {
+      url: '/fotos/foto08.jpg.JPG',
+      ano: '2007',
+      legenda: 'Olha nós de novo no batizado.'
+    },
+    {
+      url: '/fotos/foto01.jpg.JPG',
+      ano: '2007',
+      legenda: 'Meu aniversário de 2 anos'
+    },
+    {
+      url: '/fotos/foto09.jpg.JPG',
+      ano: '2008',
+      legenda: 'A gente no carnaval de 2008, com o celtinha de fundo.'
+    },
+    {
+      url: '/fotos/foto02.jpg.JPG',
+      ano: '2009',
+      legenda: 'Meu aniversário de 4 anos, quando a senhora me deu o fogãozinho.'
+    },
+    {
+      url: '/fotos/foto04.jpg.JPG',
+      ano: '2011',
+      legenda: 'Meu aniversário de 6 anos com uma pose que a senhora inventou na hora.'
+    },
+    {
+      url: '/fotos/foto05.jpg.JPG',
+      ano: '2011',
+      legenda: 'Agora uma pose mais normal, mas ainda assim super estilosa, né?'
+    },
   ];
 
-  // Ativa o app e inicia o áudio
-  const ligarAplicativo = () => {
-    setIniciou(true);
-    setIsPlaying(true);
-    if (audioRef.current) {
-      audioRef.current.play().catch(err => console.log("Erro ao tocar áudio:", err));
-    }
-  };
-
-  // Alterna Play/Pause manual da música
-  const togglePlay = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-      } else {
-        audioRef.current.play().catch(err => console.log(err));
-      }
-      setIsPlaying(!isPlaying);
-    }
-  };
-
-  // Atualiza a barra de progresso do player
-  const handleTimeUpdate = () => {
-    if (audioRef.current) {
-      setCurrentTime(audioRef.current.currentTime);
-    }
-  };
-
-  const handleLoadedMetadata = () => {
-    if (audioRef.current) {
-      setDuration(audioRef.current.duration);
-    }
-  };
-
-  const handleProgressChange = (e) => {
-    const novoTempo = parseFloat(e.target.value);
-    if (audioRef.current) {
-      audioRef.current.currentTime = novoTempo;
-      setCurrentTime(novoTempo);
-    }
-  };
-
-  // Formata os segundos do player em formato MM:SS
-  const formatarTempo = (tempo) => {
-    if (isNaN(tempo)) return '0:00';
-    const minutos = Math.floor(tempo / 60);
-    const segundos = Math.floor(tempo % 60);
-    return `${minutos}:${segundos < 10 ? '0' : ''}${segundos}`;
-  };
-
-  // Carrossel automático controlado por efeito
-  useEffect(() => {
-    if (iniciou && isPlaying) {
-      const temporizador = setInterval(() => {
-        setAnimando(true);
-        setTimeout(() => {
-          setFotoAtual((prev) => (prev + 1) % fotos.length);
-          setAnimando(false);
-        }, 500);
-      }, 6000); // 6 segundos em cada foto para uma transição suave de cinema
-      return () => clearInterval(temporizador);
-    }
-  }, [iniciou, isPlaying, fotos.length]);
-
-  const irParaFoto = (index) => {
-    if (animando || index === fotoAtual) return;
-    setAnimando(true);
-    setTimeout(() => {
-      setFotoAtual(index);
-      setAnimando(false);
-    }, 400);
-  };
-
   return (
-    <div style={{
-      backgroundImage: 'radial-gradient(circle at center, #FFFEEA 0%, #FAED9C 70%, #E6C645 100%)',
-      minHeight: '100vh',
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'center',
-      alignItems: 'center',
-      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-      padding: '20px',
-      color: '#3A3212',
-      overflowX: 'hidden'
-    }}>
+    <main className="min-h-screen bg-yellow-50 text-stone-800 flex flex-col items-center justify-center p-4 selection:bg-amber-200 overflow-x-hidden">
       
-      {/* Elemento Oculto do Áudio com Eventos Avançados */}
-      <audio 
-        ref={audioRef} 
-        src="/audio/musica1.mp3" 
-        loop 
-        onTimeUpdate={handleTimeUpdate}
-        onLoadedMetadata={handleLoadedMetadata}
-      />
-
-      {/* ELEMENTO AMBIENTAL DE FUNDO (Esferas Douradas Desfocadas que dão o tom Premium) */}
-      <div className="esfera-decorativa" style={{ top: '10%', left: '15%', width: '300px', height: '300px', backgroundColor: '#F9D74C' }}></div>
-      <div className="esfera-decorativa" style={{ bottom: '10%', right: '10%', width: '400px', height: '400px', backgroundColor: '#F3C11B' }}></div>
-
       {!iniciou ? (
-        /* TELA DE ENTRADA GLASSMORPHISM */
-        <div style={{
-          backgroundColor: 'rgba(255, 255, 255, 0.45)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          padding: '50px 30px',
-          borderRadius: '32px',
-          boxShadow: '0 20px 50px rgba(181, 147, 23, 0.25)',
-          border: '1px solid rgba(255, 255, 255, 0.5)',
-          maxWidth: '440px',
-          width: '100%',
-          zIndex: 10,
-          textAlign: 'center'
-        }}>
-          <div style={{ fontSize: '3rem', marginBottom: '20px' }}>🌟</div>
-          <h1 style={{ fontSize: '2.4rem', fontWeight: '800', letterSpacing: '-1px', color: '#4B3E0E', marginBottom: '15px' }}>
-            Maria Zenilda
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className="bg-white p-8 rounded-3xl shadow-xl max-w-md w-full text-center border-2 border-amber-100 relative"
+        >
+          <h1 className="text-4xl font-bold font-serif text-stone-900 mb-2 tracking-wide">
+            Feliz Aniversário, Dinha!
           </h1>
-          <p style={{ fontSize: '1.1rem', color: '#685614', lineHeight: '1.6', marginBottom: '35px', fontWeight: '500' }}>
-            Minha tentativa de criar um algo para expressar o quanto tua presença é importante em minha vida.
-          </p>
-          <button 
-            onClick={ligarAplicativo}
-            className="botao-premium"
-            style={{
-              backgroundColor: '#4B3E0E',
-              color: '#FFF',
-              border: 'none',
-              padding: '16px 45px',
-              fontSize: '1.1rem',
-              fontWeight: '700',
-              borderRadius: '50px',
-              cursor: 'pointer',
-              boxShadow: '0 10px 25px rgba(75, 62, 14, 0.3)',
-              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
-            }}
-          >
-            Iniciar Experiência
-          </button>
-        </div>
-      ) : (
-        /* PLAYER PREMIUM + CARROSSEL INTEGRADO */
-        <div style={{
-          backgroundColor: 'rgba(255, 255, 255, 0.65)',
-          backdropFilter: 'blur(25px)',
-          WebkitBackdropFilter: 'blur(25px)',
-          borderRadius: '32px',
-          padding: '24px',
-          boxShadow: '0 30px 60px rgba(117, 94, 9, 0.18)',
-          border: '1px solid rgba(255, 255, 255, 0.6)',
-          maxWidth: '520px',
-          width: '100%',
-          zIndex: 10
-        }}>
+          <div className="h-0.5 w-16 bg-amber-400 mx-auto mb-4"></div>
           
-          {/* HEADER DO APP */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', padding: '0 8px' }}>
-            <div>
-              <p style={{ margin: 0, fontSize: '0.75rem', fontWeight: '700', color: '#88742A', letterSpacing: '2px' }}>MEMÓRIAS DE OURO</p>
-              <h2 style={{ margin: 0, fontSize: '1.3rem', fontWeight: '800', color: '#3A3212' }}>Especial 60 Anos</h2>
-            </div>
-            <div style={{ backgroundColor: 'rgba(75, 62, 14, 0.1)', padding: '6px 14px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '700', color: '#4B3E0E' }}>
-              {fotoAtual + 1} / {fotos.length}
-            </div>
+          <p className="text-stone-600 text-sm leading-relaxed mb-8 italic">
+            Um mini carrossel de fotos e músicas em comemoração de seus 60 anos.
+          </p>
+          
+          <button
+            onClick={() => setIniciou(true)}
+            className="bg-amber-500 hover:bg-amber-600 text-stone-900 font-bold py-3 px-8 rounded-full text-xs tracking-widest uppercase transition-all shadow-md hover:shadow-lg active:scale-95"
+          >
+            Abrir
+          </button>
+        </motion.div>
+      ) : (
+        <div className="w-full max-w-4xl flex flex-col gap-8 py-4 transition-all duration-500">
+          
+          <div className="text-center">
+            <button 
+              onClick={() => setIniciou(false)}
+              className="text-xs text-stone-400 hover:text-stone-700 transition-colors bg-white px-3 py-1.5 rounded-full shadow-sm border border-stone-200"
+            >
+              ← Voltar para o início
+            </button>
           </div>
 
-          {/* EXIBIÇÃO DA IMAGEM PRINCIPAL */}
-          <div style={{
-            position: 'relative',
-            width: '100%',
-            height: '380px',
-            backgroundColor: 'rgba(0,0,0,0.03)',
-            borderRadius: '24px',
-            overflow: 'hidden',
-            boxShadow: '0 15px 35px rgba(0,0,0,0.06)',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            border: '1px solid rgba(255,255,255,0.4)'
-          }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img 
-              src={fotos[fotoAtual].url} 
-              alt="Momento Inesquecível"
-              style={{
-                maxWidth: '100%',
-                maxHeight: '100%',
-                objectFit: 'contain',
-                transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
-                opacity: animando ? 0 : 1,
-                transform: animando ? 'scale(0.95) rotate(-1deg)' : 'scale(1) rotate(0deg)',
-                filter: animando ? 'blur(5px)' : 'blur(0px)'
-              }}
-            />
-          </div>
-
-          {/* ÁREA DA LEGENDA EM CARD REBAIXADO */}
-          <div style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.4)',
-            borderRadius: '18px',
-            padding: '16px 20px',
-            marginTop: '16px',
-            minHeight: '70px',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            border: '1px solid rgba(255, 255, 255, 0.3)',
-            transition: 'opacity 0.3s',
-            opacity: animando ? 0 : 1
-          }}>
-            <p style={{ margin: 0, fontSize: '1.1rem', fontWeight: '600', textAlign: 'center', lineHeight: '1.5', color: '#4A3F16' }}>
-              {fotos[fotoAtual].legenda}
+          <motion.div 
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center space-y-1"
+          >
+            <h2 className="text-4xl font-black font-serif text-stone-900 tracking-tight">
+              Nossa Linha do Tempo
+            </h2>
+            <p className="text-amber-600 font-serif italic text-sm font-medium">
             </p>
-          </div>
+          </motion.div>
 
-          {/* SELETOR DE FAIXAS / FOTOS EM MINI DOTS NA TELA (Navegação direta por bolinhas) */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', margin: '20px 0 10px 0' }}>
-            {fotos.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => irParaFoto(idx)}
-                style={{
-                  width: idx === fotoAtual ? '24px' : '8px',
-                  height: '8px',
-                  borderRadius: '8px',
-                  backgroundColor: idx === fotoAtual ? '#4B3E0E' : 'rgba(75, 62, 14, 0.2)',
-                  border: 'none',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                  padding: 0
-                }}
-              />
-            ))}
-          </div>
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="bg-white p-6 rounded-3xl shadow-md border-2 border-dashed border-amber-300 text-center max-w-2xl mx-auto"
+          >
+            <h3 className="font-serif font-bold text-stone-900 text-lg mt-1 mb-2">Oi Dinha,</h3>
+            <p className="text-stone-600 text-sm leading-relaxed italic px-4">
+              "Preparei essa linha do tempo para passearmos um pouco pelas nossas recordações. Role a página para baixo, escolha uma música na Jukebox e relembre esses momentos tão especiais!"
+            </p>
+          </motion.div>
 
-          {/* CONTROLLER DO PLAYER PREMIUM (Estilo Painel de Áudio Avançado) */}
-          <div style={{
-            backgroundColor: 'rgba(75, 62, 14, 0.06)',
-            borderRadius: '20px',
-            padding: '16px',
-            marginTop: '15px',
-            border: '1px solid rgba(255,255,255,0.2)'
-          }}>
-            {/* Barra de Progresso Real da Música */}
-            <input 
-              type="range"
-              min={0}
-              max={duration || 100}
-              value={currentTime}
-              onChange={handleProgressChange}
-              style={{
-                width: '100%',
-                accentColor: '#4B3E0E',
-                cursor: 'pointer',
-                margin: '0 0 8px 0',
-                display: 'block'
-              }}
-            />
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: '700', color: '#685614', marginBottom: '12px' }}>
-              <span>{formatarTempo(currentTime)}</span>
-              <span>{formatarTempo(duration)}</span>
-            </div>
-
-            {/* Botões de Mídia do Player */}
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '25px' }}>
-              <button 
-                onClick={() => irParaFoto((fotoAtual - 1 + fotos.length) % fotos.length)}
-                className="btn-media"
-                style={{ background: 'none', border: 'none', fontSize: '1.4rem', cursor: 'pointer', color: '#4B3E0E' }}
-              >
-                ⏮️
-              </button>
+          {/* ESTRUTURA DA LINHA DO TEMPO */}
+          <div className="relative border-l-2 border-amber-300/60 ml-4 md:ml-0 md:before:absolute md:before:left-1/2 md:before:top-0 md:before:bottom-0 md:before:w-0.5 md:before:bg-amber-300/60 md:border-l-0 py-8 space-y-12">
+            
+            {momentos.map((momento, index) => {
+              const ehPar = index % 2 === 0;
               
-              <button 
-                onClick={togglePlay}
-                style={{
-                  backgroundColor: '#4B3E0E',
-                  color: '#FFF',
-                  border: 'none',
-                  width: '54px',
-                  height: '54px',
-                  borderRadius: '50%',
-                  fontSize: '1.3rem',
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  cursor: 'pointer',
-                  boxShadow: '0 6px 15px rgba(75, 62, 14, 0.3)',
-                  transition: 'transform 0.2s'
-                }}
-                className="btn-play-pause"
-              >
-                {isPlaying ? '⏸️' : '▶️'}
-              </button>
+              return (
+                <motion.div 
+                  key={index} 
+                  initial={{ opacity: 0, y: 35 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.8, ease: 'easeOut' }}
+                  className={`relative flex flex-col md:flex-row items-start md:items-center w-full ${
+                    ehPar ? 'md:flex-row-reverse' : ''
+                  }`}
+                >
+                  <div className="absolute -left-[9px] md:left-1/2 md:-ml-2 w-4 h-4 rounded-full bg-amber-500 border-4 border-yellow-50 z-10 shadow-sm shadow-amber-900/30"></div>
 
-              <button 
-                onClick={() => irParaFoto((fotoAtual + 1) % fotos.length)}
-                className="btn-media"
-                style={{ background: 'none', border: 'none', fontSize: '1.4rem', cursor: 'pointer', color: '#4B3E0E' }}
-              >
-                ⏭️
-              </button>
-            </div>
+                  <div className="w-full md:w-1/2 pl-6 md:pl-0 md:px-8">
+                    <div 
+                      onClick={() => setFotoExpandida(momento)}
+                      className="bg-white p-4 pb-5 rounded-sm shadow-md border border-stone-200 transform transition-all duration-300 hover:scale-103 hover:shadow-xl cursor-zoom-in group max-w-sm mx-auto md:mx-0"
+                    >
+                      <span className="inline-block bg-amber-100 text-amber-900 font-mono text-xs font-bold px-2.5 py-1 rounded-full mb-3 tracking-wider">
+                        📅 {momento.ano}
+                      </span>
+
+                      <div className="overflow-hidden bg-stone-50 aspect-square relative border border-stone-100">
+                        <Image 
+                          src={momento.url} 
+                          alt={`Foto do ano ${momento.ano}`}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 384px"
+                          className="object-cover filter contrast-[1.01] brightness-[1.01]"
+                        />
+                      </div>
+                      
+                      <p className="mt-4 text-center font-serif text-stone-600 text-xs italic leading-relaxed px-1 border-t border-stone-100 pt-3">
+                        {momento.legenda}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="hidden md:block w-1/2"></div>
+                </motion.div>
+              );
+            })}
+
           </div>
+
+          <div className="mt-6">
+            <Jukebox />
+          </div>
+
+          {/* TEXTO FINAL CORRIGIDO */}
+          <motion.div 
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 1, ease: 'easeOut' }}
+            className="bg-white p-6 md:p-8 rounded-3xl shadow-md border border-amber-200/70 max-w-xl w-full mx-auto text-center mt-4 relative"
+          >
+            <div className="text-stone-700 text-sm font-serif italic leading-relaxed space-y-4 px-2 text-justify md:text-center">
+              <p>
+                "Esse carrossel é só uma partícula minúscula de todos os nossos momentos, mas foi o jeito que encontrei de presenteá-la. A senhora está presente na minha vida desde antes de eu vir ao mundo."
+              </p>
+              <p>
+                "Tenho a certeza de que não conseguirei ser nem um terço do que és, mas vale a tentativa. Poder celebrar seus 60 anos é uma bênção, tê-la em minha vida é um privilégio divino. Sei que a gente diz que 'não precisa tá colado pra tá junto', mas pra gente não se aplica essa regra."
+              </p>
+              <p>
+                "Não há ninguém em minha vida que não saiba da sua existência, pois eu falo de maneira orgulhosa sobre a melhor pessoa que Deus poderia ter posto em minha vida, e agradeço a Ele por sua presença nela. Uma vez o Luan Santana deu uma entrevista e disse que queria uma frase mais forte que eu te amo, e ele então escreveu: 'te vivo', que além de amar a gente possa viver quem a gente ama, representando carregar a pessoa sempre nas lembranças e tê-la como parte essencial da própria vida, indo além de um simples sentimento. Então sendo assim, eu não te amo, eu te vivo."
+              </p>
+            </div>
+          </motion.div>
+
+          <footer className="text-center text-xs text-stone-400 font-serif pt-4 border-t border-amber-200 mt-4">
+            Feito com todo o carinho do mundo para a melhor madrinha do mundo!
+          </footer>
 
         </div>
       )}
 
-      {/* Injeção de Estilos Avançados Globais */}
-      <style jsx global>{`
-        .esfera-decorativa {
-          position: absolute;
-          borderRadius: 50%;
-          filter: blur(80px);
-          opacity: 0.35;
-          zIndex: 1;
-          pointerEvents: none;
-          animation: flutuarSuave 8s ease-in-out infinite alternate;
-        }
-        @keyframes flutuarSuave {
-          0% { transform: translateY(0px) scale(1); }
-          100% { transform: translateY(-30px) scale(1.05); }
-        }
-        .botao-premium:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 15px 30px rgba(75, 62, 14, 0.45) !important;
-          background-color: #5F4F14 !important;
-        }
-        .btn-play-pause:hover {
-          transform: scale(1.08);
-        }
-        .btn-media:hover {
-          opacity: 0.7;
-          transform: scale(1.05);
-        }
-      `}</style>
-    </div>
+      {/* 🎬 MODAL DO ZOOM COM TRANSIÇÃO ULTRA SUAVE (ANIMATEPRESENCE) */}
+      <AnimatePresence>
+        {fotoExpandida && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-4"
+            onClick={() => setFotoExpandida(null)}
+          >
+            <button 
+              className="absolute top-4 right-4 text-white hover:text-amber-400 text-2xl font-bold bg-white/10 hover:bg-white/20 w-11 h-11 rounded-full flex items-center justify-center transition-all z-50"
+              onClick={() => setFotoExpandida(null)}
+            >
+              ✕
+            </button>
+
+            {/* Foto expande como um "Pop-up" elástico elegante */}
+            <motion.div 
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.92, opacity: 0 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 350 }}
+              className="bg-white p-4 pb-16 rounded-sm shadow-2xl max-w-full sm:max-w-md border border-stone-300 relative"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-stone-50 rounded-sm flex items-center justify-center">
+                <Image 
+                  src={fotoExpandida.url} 
+                  alt="Foto ampliada" 
+                  width={600}
+                  height={600}
+                  priority
+                  className="max-h-[60vh] w-auto max-w-full object-contain mx-auto"
+                />
+              </div>
+              
+              <div className="absolute bottom-3 left-4 right-4 text-center">
+                <div className="font-mono text-[11px] font-bold text-amber-600 tracking-widest mb-0.5">
+                  {fotoExpandida.ano}
+                </div>
+                <div className="font-serif text-stone-500 italic text-xs leading-tight">
+                  "{fotoExpandida.legenda}"
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+    </main>
   );
 }
