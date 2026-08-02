@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion'; // ⚡ Adicionado AnimatePresence
+import { motion, AnimatePresence } from 'framer-motion';
 import Jukebox from './components/Jukebox';
 
 export default function Home() {
@@ -179,10 +179,10 @@ export default function Home() {
           >
             <div className="text-stone-700 text-sm font-serif italic leading-relaxed space-y-4 px-2 text-justify md:text-center">
               <p>
-                "Esse carrossel é só uma partícula minúscula de todos os nossos momentos, mas foi o jeito que encontrei de presenteá-la. A senhora está presente na minha vida desde antes de eu vir ao mundo."
+                "Esse carrossel é só uma minúscula partícula de todos os nossos momentos, mas foi o jeito que encontrei de presenteá-la. A senhora está presente na minha vida desde antes de eu vir ao mundo."
               </p>
               <p>
-                "Tenho a certeza de que não conseguirei ser nem um terço do que és, mas vale a tentativa. Poder celebrar seus 60 anos é uma bênção, tê-la em minha vida é um privilégio divino. Sei que a gente diz que 'não precisa tá colado pra tá junto', mas pra gente não se aplica essa regra."
+                "Tenho a certeza de que não conseguirei ser nem um terço do que és, mas vale a tentativa. Poder celebrar seus 60 anos é uma bênção, tê-la em minha vida é um privilégio divino. Sei que a senhora diz que 'não precisa tá colado pra tá junto', mas pra gente não se aplica essa regra."
               </p>
               <p>
                 "Não há ninguém em minha vida que não saiba da sua existência, pois eu falo de maneira orgulhosa sobre a melhor pessoa que Deus poderia ter posto em minha vida, e agradeço a Ele por sua presença nela. Uma vez o Luan Santana deu uma entrevista e disse que queria uma frase mais forte que eu te amo, e ele então escreveu: 'te vivo', que além de amar a gente possa viver quem a gente ama, representando carregar a pessoa sempre nas lembranças e tê-la como parte essencial da própria vida, indo além de um simples sentimento. Então sendo assim, eu não te amo, eu te vivo."
