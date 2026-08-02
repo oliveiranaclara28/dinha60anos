@@ -179,7 +179,7 @@ export default function Home() {
           >
             <div className="text-stone-700 text-sm font-serif italic leading-relaxed space-y-4 px-2 text-justify md:text-center">
               <p>
-                "Esse carrossel é só uma minúscula partícula de todos os nossos momentos, mas foi o jeito que encontrei de presenteá-la. A senhora está presente na minha vida desde antes de eu vir ao mundo."
+                "Esse carrossel é só uma minúscula partícula de todos os nossos momentos, mas foi o jeito que encontrei de presenteá-la. A nossa ligação é a coisa mais bonita que tenho em minha vida, o amor e a admiração que tenho pela senhora é algo sobrenatural, acredito piamente que seja de vidas passadas, pois não há possibilidade que em apenas uma vida a gente consiga criar um elo tão forte e profundo."
               </p>
               <p>
                 "Tenho a certeza de que não conseguirei ser nem um terço do que és, mas vale a tentativa. Poder celebrar seus 60 anos é uma bênção, tê-la em minha vida é um privilégio divino. Sei que a senhora diz que 'não precisa tá colado pra tá junto', mas pra gente não se aplica essa regra."
@@ -197,7 +197,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* 🎬 MODAL DO ZOOM COM TRANSIÇÃO ULTRA SUAVE (ANIMATEPRESENCE) */}
+      {/* MODAL DO ZOOM COM TRANSIÇÃO ULTRA SUAVE (ANIMATEPRESENCE) */}
       <AnimatePresence>
         {fotoExpandida && (
           <motion.div 
