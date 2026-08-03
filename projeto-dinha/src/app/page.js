@@ -27,8 +27,8 @@ export default function Home() {
     },
     {
       url: '/fotos/foto01.jpg.JPG',
-      ano: '2007',
-      legenda: 'Meu aniversário de 2 anos'
+      ano: '2008',
+      legenda: 'Meu aniversário de 3 anos'
     },
     {
       url: '/fotos/foto09.jpg.JPG',
